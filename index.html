@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Neo's Crypto Stream</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            text-align: center;
+            background-color: #1a1a1a;
+            color: white;
+            padding-top: 50px;
+        }
+
+        .card {
+            background: #333;
+            display: inline-block;
+            padding: 20px 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+        }
+
+        h1 {
+            font-size: 20px;
+            color: #aaa;
+        }
+
+        #price {
+            font-size: 60px;
+            font-weight: bold;
+            color: #4CAF50;
+        }
+
+        .status {
+            font-size: 12px;
+            margin-top: 10px;
+            color: #888;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="card">
+        <h1>BTC / USD</h1>
+        <div id="price">Waiting...</div>
+        <div class="status" id="status">Connecting to WebSocket...</div>
+    </div>
+
+    <script>
+        // 1. Dial the phone number (Connect to FastAPI)
+        const socket = new WebSocket("ws://localhost:8000/ws/crypto");
+
+        const priceDiv = document.getElementById("price");
+        const statusDiv = document.getElementById("status");
+
+        // 2. When the call connects
+        socket.onopen = function (e) {
+            statusDiv.textContent = "● Live Connection Established";
+            statusDiv.style.color = "#4CAF50";
+        };
+
+        // 3. When the server says something (New Price!)
+        socket.onmessage = function (event) {
+            const data = JSON.parse(event.data);
+            priceDiv.textContent = "$" + data.price;
+
+            // Visual trick: Change color briefly
+            priceDiv.style.color = "#fff";
+            setTimeout(() => priceDiv.style.color = "#4CAF50", 200);
+        };
+
+        // 4. If the call drops
+        socket.onclose = function (event) {
+            statusDiv.textContent = "Connection Lost";
+            statusDiv.style.color = "red";
+        };
+    </script>
+
+</body>
+
+</html>
